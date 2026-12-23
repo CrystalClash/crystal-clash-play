@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Crystal Clash" />
+  <meta name="theme-color" content="#04121f" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="./icon-180.png" />
+  <title>Crystal Clash: The Shattered Realms</title>
+  <meta name="claude:search" content="A playable 3D fantasy action-adventure test build. Explore a tropical island, fight crabs and rival bots with a sword and bow, collect crystal shards, then defeat a giant sea serpent using lightning pylons. Works with touch controls on iPad and keyboard and mouse on PC, styled with gold fantasy titles and dramatic lighting." />
+  <script type="module" crossorigin src="./assets/index-Djdn2tj0.js"></script>
+  <link rel="modulepreload" crossorigin href="./assets/rolldown-runtime-P3Pd_6ND.js">
+  <link rel="stylesheet" crossorigin href="./assets/index-CH6RNea8.css">
+</head>
+<body>
+  <canvas id="game" touch-action="none"></canvas>
+  <div id="underwater"></div>
+
+  <!-- Tap to start: unlocks audio on iPad -->
+  <section id="screen-tap" class="screen">
+    <div class="tap-bg" id="tap-bg-a"></div><div class="tap-bg" id="tap-bg-b"></div><div class="tap-shade"></div>
+    <div class="crystal-hero" aria-hidden="true">
+      <div class="crystal-rays"></div>
+      <div class="crystal-halo"></div>
+      <img class="crystal-logo" src="art/crystal-logo.webp" alt="" width="1024" height="1024" decoding="async">
+    </div>
+    <h1 class="title">Crystal Clash</h1>
+    <p class="subtitle">The Shattered Realms</p>
+    <button id="btn-tap" class="btn-primary pulse">Tap to start</button>
+    <p class="hint landscape-hint">Turn your device sideways for the best view</p>
+  </section>
+
+  <!-- Story intro (first play): an auto-playing preview of the realms, rendered in the game -->
+  <section id="screen-story" class="screen hidden">
+    <div class="story-art"><img id="story-img-b" alt="" /><img id="story-img" alt="" /><div id="story-progress" class="story-progress"></div></div>
+    <div class="story-card">
+      <p class="story-kicker" id="story-kicker"></p>
+      <h2 id="story-title"></h2>
+      <p id="story-text"></p>
+      <div class="story-dots" id="story-dots"></div>
+      <div class="home-row">
+        <button id="btn-story-skip" class="btn-secondary">Skip</button>
+        <button id="btn-story-next" class="btn-primary">Next</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Home -->
+  <section id="screen-home" class="screen hidden">
+    <img class="home-logo" src="./art/crystal-logo.webp" alt="" width="1024" height="1024">
+    <h1 class="title">Crystal Clash</h1>
+    <p class="subtitle">The Shattered Realms</p>
+    <div class="home-realm">
+      <img id="realm-art" class="realm-art" src="./art/tidal-serpent.jpg" alt="The Tidal Serpent, from Ben's card" />
+      <div class="realm-info">
+        <span id="realm-badge" class="realm-badge">Realm 1</span>
+        <strong id="realm-name">Ocean Abyss</strong>
+        <span id="realm-goal" class="realm-goal">Defeat the Tidal Serpent</span>
+      </div>
+    </div>
+    <div id="realm-pick" class="realm-pick hidden">
+      <button class="realm-btn" data-realm="ocean">🌊 Ocean Abyss</button>
+      <button class="realm-btn" data-realm="inferno">🌋 Inferno Peak</button>
+    </div>
+    <button id="btn-play" class="btn-primary">Play</button>
+    <div id="home-stats" class="home-stats"></div>
+    <div class="home-row">
+      <button id="btn-shop" class="btn-secondary btn-shop">🪙 Shop</button>
+      <button id="btn-howto" class="btn-secondary">How to play</button>
+      <button id="btn-story" class="btn-secondary">Story</button>
+      <button id="btn-settings-home" class="btn-secondary">Settings</button>
+      <button class="btn-secondary fs-btn" aria-label="Full screen">⛶ Full screen</button>
+    </div>
+    <p class="build-tag">Early test build (P1b) &middot; art by Ben &middot; 3D models are placeholders</p>
+  </section>
+
+  <!-- Shop and loadout (CC-INV-06/07) -->
+  <section id="screen-shop" class="screen hidden panel-screen">
+    <div class="panel shop-panel">
+      <div class="shop-head">
+        <h2>Shop</h2>
+        <div class="shop-gold">🪙 <span id="shop-gold">0</span></div>
+      </div>
+      <p class="shop-note">Spend the gold you earn on the island. Everything you buy is yours to keep, even if you get knocked out.</p>
+      <div class="loadout">
+        <div class="lo-slot"><b>Bow</b><div id="lo-bow" class="lo-choices"></div></div>
+        <div class="lo-slot"><b>Armour</b><div id="lo-armour" class="lo-choices"></div></div>
+        <div class="lo-slot"><b>Bring</b><div id="lo-bag" class="lo-bag"></div></div>
+      </div>
+      <div id="shop-items" class="shop-items"></div>
+      <div class="home-row"><button id="btn-shop-back" class="btn-primary">Done</button></div>
+    </div>
+  </section>
+
+  <!-- How to play -->
+  <section id="screen-howto" class="screen hidden panel-screen">
+    <div class="panel">
+      <h2>How to play</h2>
+      <div class="howto-grid">
+        <div><b>Move</b><span>Left thumb anywhere on the left side &middot; WASD</span></div>
+        <div><b>Look</b><span>Drag the right side &middot; mouse</span></div>
+        <div><b>Sword</b><span>⚔️ button &middot; left click</span></div>
+        <div><b>Bow</b><span>🏹 button &middot; right click or F</span></div>
+        <div><b>Dodge</b><span>💨 button &middot; C</span></div>
+        <div><b>Jump</b><span>⤒ button &middot; Space</span></div>
+        <div><b>Use</b><span>✋ button appears near things &middot; E</span></div>
+        <div><b>Prism</b><span>Your crystal bird: asks for a hint &middot; H &middot; Crystal Pulse slows enemies &middot; Q</span></div>
+        <div><b>Eat</b><span>🍓 heals you &middot; R</span></div>
+        <div><b>Sprint</b><span>Push the stick all the way &middot; Shift</span></div>
+        <div><b>Swim</b><span>Walk into deep water &middot; ⤓ dive (X) &middot; ⤒ swim up (Space)</span></div>
+        <div><b>Air</b><span>Watch the AIR bar underwater &middot; grab air bubbles</span></div>
+      </div>
+      <p class="howto-goal" id="howto-goal">Find all <b>5 crystal shards</b> to wake the boss, win the summit weapon on the climb, then beat the <b>Tidal Serpent</b>. It is weak to lightning: when it rises, use the <b>shock pylons</b>!</p>
+      <div class="home-row">
+        <button id="btn-tips-again" class="btn-secondary">Show tips again next game</button>
+        <button class="btn-primary btn-back">Got it</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Settings / Pause -->
+  <section id="screen-settings" class="screen hidden panel-screen">
+    <div class="panel">
+      <h2 id="settings-title">Settings</h2>
+      <label class="setting">Look speed <input id="set-sens" type="range" min="0.3" max="2.5" step="0.1" /></label>
+      <label class="setting">Volume <input id="set-vol" type="range" min="0" max="1" step="0.05" /></label>
+      <label class="setting">Music <input id="set-music" type="range" min="0" max="1" step="0.05" /></label>
+      <label class="setting">Button size <input id="set-btn" type="range" min="0.8" max="1.4" step="0.05" /></label>
+      <label class="setting check">Left-handed buttons <input id="set-left" type="checkbox" /></label>
+      <label class="setting check">High graphics <input id="set-hq" type="checkbox" /></label>
+      <label class="setting check">Show frame rate <input id="set-fps" type="checkbox" /></label>
+      <div class="home-row">
+        <button id="btn-resume" class="btn-primary">Resume</button>
+        <button id="btn-quit" class="btn-secondary hidden">Quit to home</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Results -->
+  <section id="screen-results" class="screen hidden panel-screen">
+    <div class="panel">
+      <img class="panel-logo" src="./art/crystal-logo.webp" alt="" width="1024" height="1024">
+      <h2 id="results-title">Victory!</h2>
+      <p id="results-sub"></p>
+      <div id="results-list" class="results-list"></div>
+      <div class="home-row">
+        <button id="btn-zap" class="btn-primary btn-zap hidden">⚡ Enter Inferno Peak</button>
+        <button id="btn-again" class="btn-primary">Play again</button>
+        <button id="btn-home" class="btn-secondary">Home</button>
+      </div>
+    </div>
+  </section>
+
+  <div id="zap-flash" class="zap-flash hidden"></div>
+
+  <!-- Legendary weapon reveal (Ben's cards) -->
+  <section id="weapon-reveal" class="weapon-reveal hidden">
+    <div class="wr-card">
+      <p class="wr-kicker" id="wr-kicker"></p>
+      <h2 id="wr-title"></h2>
+      <div id="wr-powers" class="wr-powers"></div>
+      <p class="wr-tip" id="wr-tip"></p>
+      <p class="wr-keys" id="wr-keys"></p>
+      <button id="btn-wr" class="btn-primary">Equip!</button>
+    </div>
+  </section>
+
+  <!-- Knockout -->
+  <section id="screen-ko" class="screen hidden ko">
+    <h2>Knocked out!</h2>
+    <p id="ko-text">Respawning…</p>
+  </section>
+
+  <div id="fs-tip" class="fs-tip hidden" role="status"></div>
+
+  <!-- HUD -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <linearGradient id="shRim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5ad8"/><stop offset="0.25" stop-color="#ffd34a"/><stop offset="0.5" stop-color="#6dff8b"/><stop offset="0.75" stop-color="#4ad8ff"/><stop offset="1" stop-color="#a77bff"/></linearGradient>
+    <symbol id="shardIcon" viewBox="0 0 40 72">
+      <polygon points="20,3 6,36 20,69 34,36" fill="none" stroke="url(#shRim)" stroke-width="3.2" stroke-linejoin="round"/>
+      <polygon class="f1" points="20,3 6,36 23,36" fill="#d9fdff"/><polygon class="f2" points="20,3 23,36 34,36" fill="#8ff0ff"/>
+      <polygon class="f3" points="6,36 23,36 20,69" fill="#4fd2f0"/><polygon class="f4" points="23,36 34,36 20,69" fill="#2a9ccc"/>
+    </symbol></defs></svg>
+  <div id="hud" class="hidden">
+    <div class="hud-tl">
+      <div class="vitals">
+        <div class="lvl-badge" title="Your level"><small>LV</small><b id="lvl-text">1</b></div>
+        <div class="vitals-bars">
+          <div class="stat hp-row" title="Hunger: eat food to fill it and heal"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="#ff5a6e" stroke="none"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z"/></svg></span><div class="bar"><div id="hp-fill" class="fill hp"></div><span id="hp-text"></span><em id="hp-num"></em></div></div>
+          <div class="stat" title="Energy: used by dodging and the bow"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="#5fd4ff" stroke="none"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><div class="bar small"><div id="en-fill" class="fill en"></div></div></div>
+          <div class="stat" title="XP: defeat enemies to level up"><span class="stat-ico"><svg viewBox="0 0 24 24" fill="#c9a2ff" stroke="none"><path d="m12 2 2.9 6.6 7.1.6-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.2l7.1-.6z"/></svg></span><div class="bar xp"><div id="xp-fill" class="fill xpf"></div></div></div>
+        </div>
+      </div>
+      <div id="shard-meter" title="Crystal shards: find all 5 to restore the crystal and wake the boss"><div class="ms-row"><svg class="ms" data-i="0" viewBox="0 0 40 72"><use href="#shardIcon"/></svg><svg class="ms" data-i="1" viewBox="0 0 40 72"><use href="#shardIcon"/></svg><svg class="ms" data-i="2" viewBox="0 0 40 72"><use href="#shardIcon"/></svg><svg class="ms" data-i="3" viewBox="0 0 40 72"><use href="#shardIcon"/></svg><svg class="ms" data-i="4" viewBox="0 0 40 72"><use href="#shardIcon"/></svg></div><div class="sm-text"><b id="shard-num">0</b><span>/5</span><small>Crystal shards</small></div></div>
+      <div id="o2-bar" class="bar o2 hidden"><div id="o2-fill" class="fill o2f"></div><span>AIR</span></div>
+    </div>
+    <div class="hud-top">
+      <div id="objective"></div>
+      <div id="thunder-count" class="thunder-count hidden"></div>
+    </div>
+    <div class="hud-tr">
+      <div class="gold" title="Gold is kept after every game. Spend it in the Shop on the home screen.">🪙 <span id="gold-text">0</span><small>Gold · for the Shop</small></div>
+      <div class="food" id="food-chip" title="Food: eat to fill your hunger bar and heal."><i id="food-ico">🍓</i> <span id="food-text">0</span><small id="food-extras">Eat to heal</small></div>
+      <button class="icon-btn fs-btn" aria-label="Full screen">⛶</button>
+      <button id="btn-pause" class="icon-btn" aria-label="Pause">❚❚</button>
+    </div>
+    <div id="say" class="hidden"><div class="say-face"><svg viewBox="0 0 24 24"><path d="M12 2 17 9 12 22 7 9z" fill="#7ff3ff"/><path d="M12 2 17 9H7z" fill="#d8fbff"/><path d="M7 9 12 22 3 12z" fill="#b98cff"/><path d="M17 9 12 22 21 12z" fill="#ff9ce0"/></svg></div><div class="say-body"><b>Prism</b><span id="say-text"></span></div></div>
+    <div id="toast"></div>
+    <div id="compass"><div id="compass-arrow">▲</div><span id="compass-dist"></span></div>
+    <div id="boss-bar" class="hidden"><span>Tidal Serpent</span><div class="bar boss"><div id="boss-fill" class="fill bossf"></div></div></div>
+    <div id="crystal-restored" class="hidden" role="status" aria-live="polite">
+      <div class="cr-halo"></div>
+      <img class="cr-logo" src="./art/crystal-logo.webp" alt="" width="1024" height="1024">
+      <h2>CRYSTAL RESTORED!</h2>
+      <div id="cr-badge" class="cr-badge"></div>
+      <p id="cr-sub"></p>
+    </div>
+    <div id="fps" class="hidden"></div>
+  </div>
+
+  <!-- Touch controls -->
+  <div id="touch" class="hidden">
+    <div id="stick-zone"><div id="stick-ghost"><span>MOVE</span></div></div>
+    <div id="look-ghost"><span>⟵ drag to look ⟶</span></div>
+    <div id="stick" class="hidden"><div id="stick-knob"></div></div>
+    <div id="buttons">
+      <button class="tbtn big" data-act="attack" aria-label="Sword">⚔️</button>
+      <button class="tbtn" data-act="shoot" aria-label="Bow">🏹</button>
+      <button class="tbtn" data-act="dodge" aria-label="Dodge">💨</button>
+      <button class="tbtn" data-act="jump" aria-label="Jump or swim up">⤒</button>
+      <button class="tbtn dive hidden" data-act="dive" aria-label="Dive">⤓</button>
+      <button class="tbtn small" data-act="companion" aria-label="Prism's Crystal Pulse">🐉</button>
+      <button class="tbtn small" data-act="scout" aria-label="Ask Prism for a hint">🧭</button>
+      <button class="tbtn small" data-act="eat" aria-label="Eat">🍓</button>
+      <button class="tbtn use hidden" data-act="interact" aria-label="Use">✋</button>
+      <button class="tbtn special hidden" data-act="special" aria-label="Weapon power">🔥</button>
+      <button class="tbtn swap hidden" data-act="swap" aria-label="Switch weapon">⚔️</button>
+    </div>
+  </div>
+
+</body>
+</html>
